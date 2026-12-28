@@ -1,0 +1,8 @@
+{
+  "appId": "com.rudra.focusos",
+  "appName": "FocusOS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

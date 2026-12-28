@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FocusOS // Study & Quiz Hub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-shell">
+        <!-- TOP HEADER -->
+        <header class="top-bar">
+            <div class="brand">Focus<span>OS</span></div>
+            <div class="streak-pill" id="streakBadge">🔥 1 Day</div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="content-area">
+
+            <!-- TAB 1: FOCUS TIMER -->
+            <section id="tab-focus" class="tab-panel active">
+                <div class="stats-row anim-item">
+                    <div class="mini-stat">
+                        <span>Today's Study</span>
+                        <strong id="todayMins">0 min</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span>Quizzes</span>
+                        <strong id="totalQuizzes">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span>Best Score</span>
+                        <strong id="bestScore">0%</strong>
+                    </div>
+                </div>
+
+                <div class="timer-card anim-item">
+                    <div class="preset-row">
+                        <button class="preset-btn active" onclick="setTimerPreset(25, 'FOCUS', this)">25m Focus</button>
+                        <button class="preset-btn" onclick="setTimerPreset(45, 'DEEP WORK', this)">45m Deep</button>
+                        <button class="preset-btn" onclick="setTimerPreset(5, 'BREAK', this)">5m Break</button>
+                        <button class="preset-btn" onclick="setTimerPreset(0, 'STOPWATCH', this)">⏱️ Stopwatch</button>
+                    </div>
+
+                    <div class="timer-circle" id="timerCircle">
+                        <div class="timer-mode" id="timerModeLabel">FOCUS</div>
+                        <div class="timer-display" id="timerDisplay">25:00</div>
+                    </div>
+
+                    <div class="timer-controls">
+                        <button class="main-btn" id="timerToggleBtn" onclick="toggleTimer()">▶ START</button>
+                        <button class="sec-btn" onclick="resetTimer()">↺ RESET</button>
+                    </div>
+                </div>
+
+                <!-- 1. DAILY GOAL -->
+                <div class="card widget-card anim-item">
+                    <div class="widget-head">
+                        <span>🎯 Daily Study Goal</span>
+                        <button class="mini-edit-btn" onclick="editDailyGoal()">Edit</button>
+                    </div>
+                    <div class="goal-meta">
+                        <strong id="goalText">0 / 120 min</strong>
+                        <span id="goalPct">0%</span>
+                    </div>
+                    <div class="goal-track">
+                        <div class="goal-fill" id="goalBar"></div>
+                    </div>
+                </div>
+
+                <!-- 2. EXAM COUNTDOWN -->
+                <div class="card widget-card countdown-card anim-item">
+                    <div class="widget-head">
+                        <span id="examNameText">🏆 SSC MTS / WBP</span>
+                        <button class="mini-edit-btn" onclick="editExamCountdown()">Edit</button>
+                    </div>
+                    <div class="countdown-body">
+                        <div class="cd-days" id="examDaysLeft">Not Set</div>
+                        <div class="cd-sub" id="examDateSub">Tap Edit to set target date</div>
+                    </div>
+                </div>
+
+                <!-- 3. AMBIENT SOUND PLAYER -->
+                <div class="card widget-card anim-item">
+                    <div class="widget-head">
+                        <span>🎧 Focus Ambience</span>
+                        <small id="soundStatusText" class="sound-badge">OFF</small>
+                    </div>
+                    <div class="sound-row">
+                        <button class="snd-btn active" onclick="setAmbientSound('off', this)">🔇 Off</button>
+                        <button class="snd-btn" onclick="setAmbientSound('rain', this)">⛈️ Storm</button>
+                        <button class="snd-btn" onclick="setAmbientSound('white', this)">📻 White</button>
+                        <button class="snd-btn" onclick="setAmbientSound('deep', this)">🌊 Deep</button>
+                    </div>
+                </div>
+
+                <!-- 4. DAILY TASKS -->
+                <div class="card widget-card anim-item">
+                    <div class="widget-head">
+                        <span>✅ Study Checklist</span>
+                        <small id="todoCountText" style="color:var(--muted);">0/0</small>
+                    </div>
+                    <form id="todoForm" class="todo-form">
+                        <input type="text" id="todoInput" placeholder="Add a study task (e.g. Polity Ch. 2)..." required>
+                        <button type="submit" class="todo-add-btn">+</button>
+                    </form>
+                    <ul id="todoList" class="todo-list"></ul>
+                </div>
+
+                <!-- 5. WEEKLY GRAPH -->
+                <div class="card widget-card anim-item">
+                    <div class="widget-head">
+                        <span>📊 Last 7 Days</span>
+                        <small style="color:var(--muted);">Minutes</small>
+                    </div>
+                    <div id="weeklyGraph" class="weekly-graph"></div>
+                </div>
+            </section>
+
+            <!-- TAB 2: QUIZ & MOCK TEST -->
+            <section id="tab-quiz" class="tab-panel">
+                <!-- Quiz Setup -->
+                <div id="quizSetup" class="card anim-item">
+                    <h2 class="card-title">📝 Mock Test Arena</h2>
+                    <p class="card-sub"><span id="totalQCount">60</span> Bengali MCQ questions ready</p>
+
+                    <p class="field-label">TEST MODE</p>
+                    <div class="mode-toggle-row">
+                        <button class="mode-pill-btn active" id="mode-practice" onclick="setQuizMode('practice', this)">🟢 Practice<small>No timer • No negative</small></button>
+                        <button class="mode-pill-btn exam" id="mode-exam" onclick="setQuizMode('exam', this)">🔴 Exam Mode<small>20s/Q • +1 / -0.25</small></button>
+                    </div>
+
+                    <p class="field-label">SUBJECT</p>
+                    <div class="subject-grid">
+                        <button class="sub-btn active" onclick="selectSubject('all', this)">🌟 All Mixed</button>
+                        <button class="sub-btn" onclick="selectSubject('history', this)">🏛️ History</button>
+                        <button class="sub-btn" onclick="selectSubject('polity', this)">⚖️ Polity</button>
+                        <button class="sub-btn" onclick="selectSubject('gk', this)">🌍 GK</button>
+                        <button class="sub-btn" onclick="selectSubject('gs', this)">🔬 General Studies</button>
+                    </div>
+
+                    <p class="field-label">QUESTION COUNT</p>
+                    <div class="count-row">
+                        <button class="cnt-btn active" onclick="selectCount(10, this)">10 Qs</button>
+                        <button class="cnt-btn" onclick="selectCount(20, this)">20 Qs</button>
+                        <button class="cnt-btn" onclick="selectCount(30, this)">30 Qs</button>
+                        <button class="cnt-btn" onclick="selectCount(0, this)">All</button>
+                    </div>
+
+                    <button class="main-btn full-w" onclick="startQuiz()">🚀 Start Mock Test</button>
+
+                    <!-- MISTAKE BANK -->
+                    <div class="mistake-card">
+                        <div class="mistake-info">
+                            <strong>❌ Mistake Bank (<span id="mistakeCountText">0</span>)</strong>
+                            <small>Wrong & skipped questions auto-saved here</small>
+                        </div>
+                        <div class="mistake-actions">
+                            <button class="mistake-btn" id="startMistakeBtn" onclick="startMistakeRevision()" disabled>🔁 Revise</button>
+                            <button class="mistake-clear-btn" id="clearMistakesBtn" onclick="clearMistakes()" style="display:none;" title="Clear Mistake Bank">🗑️</button>
+                        </div>
+                    </div>
+                    <!-- SUBJECT ACCURACY / WEAKNESS TRACKER -->
+                    <div class="accuracy-card">
+                        <div class="acc-head">
+                            <strong>📈 Subject Accuracy</strong>
+                            <small>Weakest subject on top</small>
+                        </div>
+                        <div id="subjectAccuracyList" class="acc-list"></div>
+                    </div>
+                    
+                </div>
+
+                <!-- Active Quiz -->
+                <div id="quizPlay" class="card anim-item" style="display:none;">
+                    <div class="quiz-top">
+                        <span id="qProgress">Q 1 / 10</span>
+                        <span class="q-timer-pill" id="qTimerBadge" style="display:none;">⏱️ 20s</span>
+                        <span class="q-score-pill" id="qLiveScore">Score: 0</span>
+                    </div>
+
+                    <div class="q-timer-bar-wrap" id="qTimerBarWrap" style="display:none;">
+                        <div class="q-timer-bar" id="qTimerBar"></div>
+                    </div>
+
+                    <div class="q-meta-row">
+                        <div class="q-tag" id="qSubjectTag">HISTORY</div>
+                        <div class="q-mode-tag" id="qModeTag">PRACTICE</div>
+                    </div>
+
+                    <h3 class="q-text" id="qText">Loading question...</h3>
+
+                    <div class="options-list" id="optionsList"></div>
+
+                    <div class="q-feedback" id="qFeedback" style="display:none;"></div>
+
+                    <div class="quiz-footer">
+                        <button class="sec-btn" onclick="exitQuiz()">✖ Exit</button>
+                        <button class="main-btn" id="nextQBtn" onclick="nextQuestion()" style="display:none;">Next ➔</button>
+                    </div>
+                </div>
+
+                <!-- Quiz Result -->
+                <div id="quizResult" class="card result-box anim-item" style="display:none;">
+                    <div class="res-emoji" id="resEmoji">🏆</div>
+                    <h2 id="resTitle">Test Completed!</h2>
+                    <div class="res-score" id="resScoreText">8 / 10</div>
+                    <p class="card-sub" id="resMsg">Great performance!</p>
+
+                    <div class="res-breakdown" id="resBreakdown"></div>
+
+                    <div class="res-actions">
+                        <button class="mistake-btn full-w" id="resMistakeBtn" onclick="startMistakeRevision()" style="display:none;">❌ Revise Mistakes</button>
+                        <button class="main-btn full-w" onclick="exitQuiz()">🔄 New Test</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: ADD & BULK IMPORT -->
+            <section id="tab-add" class="tab-panel">
+                <div class="card import-card anim-item">
+                    <div class="card-head-row">
+                        <h2 class="card-title">⚡ Bulk Import (50–100 Qs)</h2>
+                    </div>
+                    <p class="card-sub" style="margin-bottom:10px;">Copy the AI prompt → paste the generated JSON below → tap <b>Import All</b>.</p>
+
+                    <button type="button" class="prompt-copy-btn" onclick="copyAiPrompt()">📋 Copy AI Prompt for Bengali MCQs</button>
+
+                    <textarea id="bulkInput" rows="5" placeholder='Paste JSON array or | separated lines here...
+Example:
+[{"sub":"history","q":"প্রশ্ন?","opts":["ক","খ","গ","ঘ"],"ans":0}]'></textarea>
+
+                    <div class="import-btn-row">
+                        <button type="button" class="main-btn" onclick="importBulkQuestions()">🚀 Import All</button>
+                        <button type="button" class="sec-btn" onclick="clearBulkBox()">Clear</button>
+                    </div>
+
+                    <div id="bulkStatus" class="bulk-status" style="display:none;"></div>
+                </div>
+
+                <div class="card anim-item">
+                    <h2 class="card-title">➕ Add Single Question</h2>
+                    <form id="addQForm">
+                        <select id="newSub" required>
+                            <option value="history">🏛️ History</option>
+                            <option value="polity">⚖️ Polity</option>
+                            <option value="gk">🌍 GK</option>
+                            <option value="gs">🔬 General Studies</option>
+                        </select>
+                        <input type="text" id="newQ" placeholder="Enter question..." required>
+                        <input type="text" id="opt0" placeholder="Option A" required>
+                        <input type="text" id="opt1" placeholder="Option B" required>
+                        <input type="text" id="opt2" placeholder="Option C" required>
+                        <input type="text" id="opt3" placeholder="Option D" required>
+                        <select id="newAns" required>
+                            <option value="0">Correct Answer: Option A</option>
+                            <option value="1">Correct Answer: Option B</option>
+                            <option value="2">Correct Answer: Option C</option>
+                            <option value="3">Correct Answer: Option D</option>
+                        </select>
+                        <button type="submit" class="main-btn full-w">💾 Save Question</button>
+                    </form>
+                </div>
+
+                <div class="card anim-item">
+                    <div class="card-head-row">
+                        <h2 class="card-title">Custom Bank (<span id="customCount">0</span>)</h2>
+                        <button type="button" class="cq-clear-all" id="clearCustomBtn" onclick="clearAllCustomQ()" style="display:none;">Clear All</button>
+                    </div>
+                    <div id="customQList" class="custom-list"></div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" id="nav-focus" onclick="switchTab('focus')">
+                <span>⏱️</span>
+                <small>Focus</small>
+            </button>
+            <button class="nav-btn" id="nav-quiz" onclick="switchTab('quiz')">
+                <span>📝</span>
+                <small>Quiz</small>
+            </button>
+            <button class="nav-btn" id="nav-add" onclick="switchTab('add')">
+                <span>➕</span>
+                <small>Add Q</small>
+            </button>
+        </nav>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
